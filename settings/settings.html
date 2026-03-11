@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save2Notion - Settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Instance Settings</h1>
+    </header>
+
+    <div id="instances-list"></div>
+
+    <div class="add-instance">
+      <button id="add-btn" class="btn secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Add Instance
+      </button>
+    </div>
+
+    <div id="form-container" class="hidden">
+      <div class="form-card">
+        <h2 id="form-title">Nueva Instancia</h2>
+        
+        <div class="form-group">
+          <label for="inst-name">Name</label>
+          <input type="text" id="inst-name" placeholder="e.g: Personal, Work...">
+        </div>
+
+        <div class="form-group">
+          <label for="inst-token">Notion Token</label>
+          <input type="password" id="inst-token" placeholder="secret_xxx... or ntn_xxx...">
+          <small>Integration token from notion.so/my-integrations</small>
+        </div>
+
+        <div class="form-group">
+          <label for="inst-database">Database ID</label>
+          <input type="text" id="inst-database" placeholder="32 characters...">
+          <small>Notion database ID (without dashes)</small>
+        </div>
+
+        <div class="form-group">
+          <label for="inst-color">Color</label>
+          <input type="color" id="inst-color" value="#6366f1">
+        </div>
+
+        <details class="props-config">
+          <summary>Property names (advanced)</summary>
+          <div class="form-group">
+            <label for="prop-title">Title Property</label>
+            <input type="text" id="prop-title" value="Name">
+          </div>
+          <div class="form-group">
+            <label for="prop-url">URL Property</label>
+            <input type="text" id="prop-url" value="URL">
+          </div>
+          <div class="form-group">
+            <label for="prop-date">Date Property</label>
+            <input type="text" id="prop-date" value="Added">
+          </div>
+          <div class="form-group">
+            <label for="prop-type">Type Property</label>
+            <input type="text" id="prop-type" value="Type">
+          </div>
+          <div class="form-group">
+            <label for="prop-tags">Tags Property</label>
+            <input type="text" id="prop-tags" placeholder="Optional">
+          </div>
+        </details>
+
+        <div class="form-actions">
+          <button id="cancel-btn" class="btn secondary">Cancel</button>
+          <button id="save-form-btn" class="btn primary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="help-section">
+      <h3>How to get Notion data?</h3>
+      <ol>
+        <li>Go to <a href="https://www.notion.so/my-integrations" target="_blank">notion.so/my-integrations</a></li>
+        <li>Create a new integration or use an existing one</li>
+        <li>Copy the <strong>Internal Integration Token</strong></li>
+        <li>Share your database with the integration (three dots → Connect to)</li>
+        <li>Copy the <strong>Database ID</strong> from the URL (32 characters)</li>
+      </ol>
+    </div>
+
+    <div class="help-section">
+      <h3>Diagnose problems</h3>
+      <p>Open console (F12) and type <code>testInstance('id')</code> to test an instance.</p>
+      <p>Your instance IDs are shown when clicking Edit.</p>
+    </div>
+  </div>
+
+  <script src="../utils/storage.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

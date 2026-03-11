@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save2Notion</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Save2Notion</h1>
+      <button id="settings-btn" class="icon-btn" title="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div id="no-instances" class="hidden">
+      <p>No instances configured</p>
+      <button id="setup-btn" class="btn primary">Setup</button>
+    </div>
+
+    <div id="main-form" class="hidden">
+      <div class="url-preview">
+        <img id="favicon" src="" alt="" class="hidden">
+        <div class="url-info">
+          <div id="page-title" class="title">Loading...</div>
+          <div id="page-url" class="url"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="instance-select">Instance</label>
+        <select id="instance-select">
+          <option value="">Select instance...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="type-select">Type</label>
+        <select id="type-select">
+          <option value="article">Article</option>
+          <option value="video">Video</option>
+          <option value="blog">Blog</option>
+          <option value="news">News</option>
+          <option value="code">Code</option>
+          <option value="docs">Documentation</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="tags-input">Tags</label>
+        <div id="auto-tags" class="tags-display"></div>
+        <input type="text" id="tags-input" placeholder="Add tags (comma separated)">
+      </div>
+
+      <button id="save-btn" class="btn primary" disabled>
+        <span class="btn-text">Save to Notion</span>
+        <span class="btn-loading hidden">Saving...</span>
+      </button>
+
+      <div id="message" class="message hidden"></div>
+    </div>
+  </div>
+
+  <script src="../utils/detector.js"></script>
+  <script src="../utils/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
