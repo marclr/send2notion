@@ -1,5 +1,7 @@
 # Runbook - Save2Notion
 
+## Version: 1.1.0
+
 ## Installation
 
 ### Prerequisites
@@ -80,6 +82,20 @@ The database must have these properties:
 5. Adjust type and tags if needed
 6. Click "Save to Notion"
 7. Verify success message
+8. (Optional) Click "→ Abrir en Notion" to open saved page
+
+### Quick Save (Keyboard Shortcut)
+
+1. Press `Alt+S` from any tab
+2. Extension auto-saves to last-used instance
+3. Chrome notification shows success/error
+
+### Duplicate Detection
+
+When saving:
+- Extension checks if URL already exists in database
+- If duplicate found, prompt asks: "This URL already exists. Save anyway?"
+- Prevents accidental duplicate entries
 
 ### Change Instance
 
@@ -92,6 +108,13 @@ The database must have these properties:
 - **Auto-detected**: Shown automatically based on domain
 - **Add**: Type in input and press Enter or comma
 - **Remove**: Click the × on the tag
+
+### Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| `Enter` | Save to Notion (when not in tags input) |
+| `Escape` | Close popup |
 
 ## Troubleshooting
 
@@ -122,6 +145,15 @@ The database must have these properties:
 1. Verify database has: Name, URL, Date Added
 2. Names must match exactly (case sensitive)
 
+### Content extraction fails
+
+**Cause**: Site has anti-scraping measures or complex SPA
+
+**Solution**:
+1. Uncheck "Include page content"
+2. Save only metadata
+3. Or manually copy content if needed
+
 ### Instances not showing
 
 **Cause**: No instances configured
@@ -134,7 +166,8 @@ The database must have these properties:
 
 ### Success
 
-- Popup shows green message: "Saved correctly to [instance]"
+- Popup shows green message: "Guardado correctamente en [instance]"
+- Link "→ Abrir en Notion" appears (click to open in Notion)
 - New page appears in Notion database
 - Page has: title, URL, date, type, tags
 
@@ -151,6 +184,21 @@ To update the extension:
 1. Go to `chrome://extensions/`
 2. Click the refresh icon on the extension
 3. Or delete and reload
+
+## Version History
+
+### v1.1.0 (Current)
+- Added: Open in Notion link after save
+- Added: Keyboard shortcut (Alt+S) for quick-save
+- Added: Duplicate URL detection
+- Added: Chrome notifications
+- Note: Page content extraction removed (unreliable)
+
+### v1.0.0
+- Initial release
+- Basic URL saving
+- Multi-instance support
+- Auto-detection
 
 ## Notes
 

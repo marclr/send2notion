@@ -6,35 +6,36 @@
 ┌─────────────────────────────────────────────────────────────┐
 │                      Chrome Extension                        │
 ├─────────────────────────────────────────────────────────────┤
-│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐   │
-│  │   Popup UI   │    │  Settings    │    │  Background  │   │
-│  │  (popup/)    │    │  (settings/) │    │  (background/)│   │
-│  └──────┬───────┘    └──────┬───────┘    └──────┬───────┘   │
-│         │                   │                   │            │
-│         └───────────────────┼───────────────────┘            │
-│                             │                                │
-│                    ┌────────▼────────┐                        │
-│                    │    Utils        │                        │
-│                    │  (detector.js)  │                        │
-│                    │  (storage.js)   │                        │
-│                    └─────────────────┘                        │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐ │
+│  │   Popup UI   │    │  Settings    │    │  Background  │ │
+│  │  (popup/)    │    │  (settings/) │    │  (background/)│ │
+│  └──────┬───────┘    └──────┬───────┘    └──────┬───────┘ │
+│         │                   │                   │          │
+│         └───────────────────┼───────────────────┘          │
+│                             │                              │
+│                    ┌────────▼────────┐                      │
+│                    │    Utils        │                      │
+│                    │  (detector.js)  │                      │
+│                    │  (storage.js)   │                      │
+│                    └─────────────────┘                      │
 │                                                              │
 │                    chrome.storage.local                      │
 └─────────────────────────────────────────────────────────────┘
 
-                          │
-                          ▼
-                ┌──────────────────┐
-                │   Notion API     │
-                │ api.notion.com   │
-                └──────────────────┘
+                           │
+                           ▼
+                 ┌──────────────────┐
+                 │   Notion API     │
+                 │ api.notion.com   │
+                 └──────────────────┘
 ```
 
 ## Modules
 
-### manifest.json
+### manifest.json (v1.1.0)
 - Extension V3 configuration
-- Permissions: `storage`, `tabs`
+- Permissions: `storage`, `tabs`, `notifications`
+- Commands: `Alt+S` for quick-save
 - Restrictive CSP
 - Entry points: popup, settings, background
 
@@ -44,14 +45,19 @@
 |------|----------------|
 | `popup.html` | Form structure |
 | `popup.css` | Popup styles |
-| `popup.js` | Logic: load tab, validate, send to background |
+| `popup.js` | Logic: load tab, validate, save, keyboard shortcuts |
 
 **Main functions:**
 - `init()` - Initialization
 - `loadInstances()` - Load instances from storage
 - `loadCurrentTab()` - Get current tab data
-- `saveToNotion()` - Send data to background
+- `saveToNotion()` - Send data to background (with duplicate check)
 - `renderTags()` - Render detected tags
+
+**Features:**
+- Open in Notion link after save
+- Duplicate URL detection
+- Keyboard shortcuts (Enter to save, Escape to close)
 
 ### settings/ (Configuration)
 
@@ -59,23 +65,24 @@
 |------|----------------|
 | `settings.html` | Instance form |
 | `settings.css` | Settings styles |
-| `settings.js` | CRUD instances |
-
-**Main functions:**
-- `loadInstances()` - List instances
-- `saveInstance()` - Create/update instance
-- `deleteInstance()` - Delete instance
+| `settings.js` | CRUD instances, test functionality |
 
 ### background/ (Service Worker)
 
 | File | Responsibility |
 |------|----------------|
-| `background.js` | Message handling, API calls |
+| `background.js` | Message handling, API calls, notifications |
 
 **Main functions:**
 - `handleSaveToNotion(instance, data)` - Create page in Notion
+- `checkDuplicateUrl(token, databaseId, url)` - Check if URL exists
 - `buildNotionProperties(data)` - Build payload
 - `formatNotionError(error)` - User-friendly errors
+
+**Features:**
+- Keyboard shortcut handler (Alt+S)
+- Chrome notifications on save
+- Duplicate detection via Notion API
 
 ### utils/
 
@@ -103,22 +110,40 @@
 1. User clicks "Save"
    │
 2. popup.js → chrome.runtime.sendMessage({
-     action: 'saveToNotion',
-     instance: {...},
-     data: {url, title, type, tags, source}
-   })
+      action: 'saveToNotion',
+      instance: {...},
+      data: {url, title, type, tags}
+    })
    │
-3. background.js receives message
+3. (Optional) Check duplicate via Notion API query
    │
-4. background.js → POST https://api.notion.com/v1/pages
+4. background.js receives message
+   │
+5. background.js → POST https://api.notion.com/v1/pages
    Header: Authorization: Bearer {token}
    Body: { parent: {database_id}, properties: {...} }
    │
-5. Notion API responds
+6. Notion API responds
    │
-6. background.js → sendResponse({success, pageId})
+7. background.js → sendResponse({success, pageId, url})
    │
-7. popup.js shows success/error message
+8. popup.js shows success message with "Open in Notion" link
+```
+
+### Keyboard Shortcut (Alt+S)
+
+```
+1. User presses Alt+S
+   │
+2. chrome.commands.onCommand listener triggers
+   │
+3. Get current tab, instances, last used instance
+   │
+4. Auto-detect type and tags
+   │
+5. Save directly to Notion
+   │
+6. Show Chrome notification (success/error)
 ```
 
 ## Extension Points
@@ -129,12 +154,16 @@
 
 ## Testing Points
 
-- [ ] Popup loads without errors
-- [ ] Tab data loads correctly
-- [ ] Instance dropdown populates
-- [ ] Last instance saves and restores
-- [ ] Auto-detection works (YouTube, Medium, GitHub)
-- [ ] Tags can be added/removed
-- [ ] Save to Notion works
-- [ ] Errors display correctly
-- [ ] Settings: add/edit/delete instances
+- [x] Popup loads without errors
+- [x] Tab data loads correctly
+- [x] Instance dropdown populates
+- [x] Last instance saves and restores
+- [x] Auto-detection works (YouTube, Medium, GitHub)
+- [x] Tags can be added/removed
+- [x] Save to Notion works
+- [x] Errors display correctly
+- [x] Settings: add/edit/delete instances
+- [x] "Open in Notion" link works
+- [x] Duplicate detection works
+- [x] Keyboard shortcut (Alt+S) works
+- [x] Chrome notifications work

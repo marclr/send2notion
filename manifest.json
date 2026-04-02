@@ -1,12 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Save2Notion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Save articles and URLs to your Notion database",
   "permissions": [
     "storage",
-    "tabs"
+    "tabs",
+    "notifications"
   ],
+  "commands": {
+    "quick-save": {
+      "suggested_key": {
+        "default": "Alt+S",
+        "mac": "Alt+S"
+      },
+      "description": "Quick save current tab to Notion"
+    }
+  },
   "host_permissions": [
     "https://api.notion.com/"
   ],

@@ -2,6 +2,18 @@ let currentTab = null;
 let selectedInstance = null;
 let currentTags = [];
 
+// Local fallback implementations (used if shared.js not available)
+function buildNotionProperties(data, props) {
+  const properties = {};
+  const p = props || { title: 'Name', url: 'URL', date: 'Added', type: 'Type', tags: '' };
+  if (data.title && p.title) properties[p.title] = { title: [{ text: { content: data.title } }] };
+  if (data.url && p.url) properties[p.url] = { url: data.url };
+  if (data.dateAdded && p.date) properties[p.date] = { date: { start: data.dateAdded } };
+  if (data.type && p.type) properties[p.type] = { select: { name: data.type.charAt(0).toUpperCase() + data.type.slice(1) } };
+  if (data.tags && data.tags.length > 0 && p.tags) properties[p.tags] = { multi_select: data.tags.map(t => ({ name: t })) };
+  return properties;
+}
+
 document.addEventListener('DOMContentLoaded', init);
 
 async function init() {
@@ -17,6 +29,22 @@ function setupEventListeners() {
   document.getElementById('type-select').addEventListener('change', onTypeChange);
   document.getElementById('tags-input').addEventListener('keydown', onTagsKeydown);
   document.getElementById('save-btn').addEventListener('click', saveToNotion);
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    // Enter to save (when not in tags input)
+    if (e.key === 'Enter' && document.activeElement.id !== 'tags-input') {
+      e.preventDefault();
+      const saveBtn = document.getElementById('save-btn');
+      if (!saveBtn.disabled) {
+        saveToNotion();
+      }
+    }
+    // Escape to close
+    if (e.key === 'Escape') {
+      window.close();
+    }
+  });
 }
 
 async function loadInstances() {
@@ -173,6 +201,29 @@ async function saveToNotion() {
 
     await setLastInstanceId(instanceId);
 
+    // Check for duplicate URL (optional - don't fail if it errors)
+    try {
+      const duplicateCheck = await chrome.runtime.sendMessage({
+        action: 'checkDuplicate',
+        token: instance.token,
+        databaseId: instance.databaseId,
+        url: currentTab.url
+      });
+
+      if (duplicateCheck?.exists) {
+        const proceed = confirm('This URL already exists in the database. Save anyway?');
+        if (!proceed) {
+          saveBtn.disabled = false;
+          btnText.classList.remove('hidden');
+          btnLoading.classList.add('hidden');
+          return;
+        }
+      }
+    } catch (e) {
+      // Duplicate check is optional, continue if it fails
+      console.log('Duplicate check skipped:', e.message);
+    }
+
     const pageData = {
       url: currentTab.url,
       title: currentTab.title,
@@ -199,7 +250,7 @@ async function saveToNotion() {
     }
 
     if (result.success) {
-      showMessage('Guardado correctamente en ' + instance.name, 'success');
+      showMessage('Guardado correctamente en ' + instance.name, 'success', result.url);
     } else {
       throw new Error(result.error || 'Error desconocido');
     }
@@ -218,6 +269,12 @@ async function saveDirectToNotion(instance, data) {
 
   const properties = buildNotionProperties(data, instance.properties);
 
+  // Build request body (metadata only - no content blocks)
+  const requestBody = {
+    parent: { type: 'database_id', database_id: databaseId },
+    properties
+  };
+
   try {
     const response = await fetch(`${NOTION_API_URL}/pages`, {
       method: 'POST',
@@ -226,10 +283,7 @@ async function saveDirectToNotion(instance, data) {
         'Content-Type': 'application/json',
         'Notion-Version': '2025-09-03'
       },
-      body: JSON.stringify({
-        parent: { type: 'database_id', database_id: databaseId },
-        properties
-      })
+      body: JSON.stringify(requestBody)
     });
 
     const responseData = await response.json();
@@ -256,46 +310,30 @@ async function saveDirectToNotion(instance, data) {
   }
 }
 
-function buildNotionProperties(data, props) {
-  const properties = {};
-  const p = props || {
-    title: 'Name',
-    url: 'URL',
-    date: 'Added',
-    type: 'Type',
-    tags: ''
-  };
+// Use shared utilities from shared.js
 
-  if (data.title && p.title) {
-    properties[p.title] = {
-      title: [{ text: { content: data.title } }]
-    };
-  }
-
-  if (data.url && p.url) {
-    properties[p.url] = { url: data.url };
-  }
-
-  if (data.dateAdded && p.date) {
-    properties[p.date] = { date: { start: data.dateAdded } };
-  }
-
-  if (data.type && p.type) {
-    properties[p.type] = { select: { name: data.type.charAt(0).toUpperCase() + data.type.slice(1) } };
-  }
-
-  if (data.tags && data.tags.length > 0 && p.tags) {
-    properties[p.tags] = { multi_select: data.tags.map(tag => ({ name: tag })) };
-  }
-
-  return properties;
-}
-
-function showMessage(text, type) {
+function showMessage(text, type, notionUrl = null) {
   const msgEl = document.getElementById('message');
-  msgEl.textContent = text;
+  msgEl.innerHTML = ''; // Clear previous content
   msgEl.className = `message ${type}`;
   msgEl.classList.remove('hidden');
+
+  // Add text
+  const textNode = document.createTextNode(text);
+  msgEl.appendChild(textNode);
+
+  // Add "Open in Notion" link for success messages
+  if (type === 'success' && notionUrl) {
+    const link = document.createElement('a');
+    link.href = notionUrl;
+    link.target = '_blank';
+    link.textContent = ' → Abrir en Notion';
+    link.className = 'notion-link';
+    link.style.display = 'block';
+    link.style.marginTop = '8px';
+    link.style.fontWeight = '500';
+    msgEl.appendChild(link);
+  }
 }
 
 function hideMessage() {

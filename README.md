@@ -1,5 +1,9 @@
 # Save2Notion
 
+<p align="center">
+  <img src="logo.png" alt="Save2Notion" width="200">
+</p>
+
 Chrome extension to save articles and URLs directly to a Notion database.
 
 ## Features
@@ -57,16 +61,24 @@ save2notion/
 
 ### 2. Create the Database
 
-Create a database in Notion with these properties:
+Create a new database in Notion with these **exact properties**:
 
-| Property | Type |
-|----------|------|
-| Name | Title |
-| URL | URL |
-| Date Added | Date |
-| Type | Select |
-| Tags | Multi-select |
-| Source | Select |
+| Property | Type | Description | Example |
+|----------|------|-------------|---------|
+| Name | Title | Page title (auto-filled) | "My Article Title" |
+| URL | URL | Link to the saved page | https://example.com/article |
+| Added | Date | When it was saved | 2024-01-15 |
+| Type | Select | Content type | Video, Blog, Article... |
+| Tags | Multi-select | Domain-based tags | github, dev, tutorial |
+| Source | Select | Domain name | youtube, medium, github |
+
+**Important notes:**
+- Property names must match exactly (case-sensitive)
+- You can rename properties in the extension settings if your database uses different names
+- URL and Date are **required**; Tags and Source are optional
+- Share the database with your integration (see next step)
+
+**Quick setup:** Copy an existing page structure, delete the content, and rename the properties to match the table above.
 
 ### 3. Share the Database
 
