@@ -8,24 +8,26 @@ Chrome extension to save articles and URLs directly to a Notion database.
 
 ## Features
 
-- Save URL and metadata from current tab to Notion
+- Save URLs with metadata (title, type, tags) to Notion
 - Auto-detect content type (Video, Blog, News, Code, Docs, Article)
 - Auto-detect tags based on domain
-- Support for multiple Notion instances (personal, work, etc.)
-- Persist last used instance
-- Customizable tags (auto + manual)
+- Multiple Notion instances (personal, work, etc.)
+- Duplicate URL detection - warns before saving
+- Keyboard shortcut (Alt+S) for quick save
+- Customizable property names per instance
+- Success/error notifications
 
 ## Requirements
 
-- Chrome (version 88+) or Chromium-based browser
+- Chrome 88+ or Chromium-based browser
 - Notion account
-- Notion database with correct properties
+- Notion database with required properties
 
 ## Project Structure
 
 ```
 save2notion/
-├── manifest.json          # Extension configuration
+├── manifest.json          # Extension configuration (MV3)
 ├── popup/                 # Popup UI
 │   ├── popup.html
 │   ├── popup.js
@@ -45,10 +47,9 @@ save2notion/
 ## Installation
 
 1. Clone or download this project
-2. Create icons (see section below)
-3. Open Chrome and navigate to `chrome://extensions/`
-4. Enable "Developer mode" (top right corner)
-5. Click "Load unpacked" and select the `save2notion` folder
+2. Open Chrome and navigate to `chrome://extensions/`
+3. Enable "Developer mode" (top right)
+4. Click "Load unpacked" and select the `save2notion` folder
 
 ## Initial Setup
 
@@ -56,86 +57,89 @@ save2notion/
 
 1. Go to [notion.so/my-integrations](https://www.notion.so/my-integrations)
 2. Click "New integration"
-3. Give it a name (e.g., "Save2Notion")
+3. Name it (e.g., "Save2Notion")
 4. Copy the **Internal Integration Token**
 
 ### 2. Create the Database
 
-Create a new database in Notion with these **exact properties**:
+Create a Notion database with these properties:
 
-| Property | Type | Description | Example |
-|----------|------|-------------|---------|
-| Name | Title | Page title (auto-filled) | "My Article Title" |
-| URL | URL | Link to the saved page | https://example.com/article |
-| Added | Date | When it was saved | 2024-01-15 |
-| Type | Select | Content type | Video, Blog, Article... |
-| Tags | Multi-select | Domain-based tags | github, dev, tutorial |
-| Source | Select | Domain name | youtube, medium, github |
+| Property | Type | Required | Example |
+|----------|------|----------|---------|
+| Name | Title | Yes | "My Article" |
+| URL | URL | Yes | https://example.com |
+| Added | Date | Yes | 2024-01-15 |
+| Type | Select | No | Video, Blog... |
+| Tags | Multi-select | No | github, dev |
+| Source | Select | No | youtube, medium |
 
-**Important notes:**
+**Notes:**
 - Property names must match exactly (case-sensitive)
-- You can rename properties in the extension settings if your database uses different names
-- URL and Date are **required**; Tags and Source are optional
-- Share the database with your integration (see next step)
-
-**Quick setup:** Copy an existing page structure, delete the content, and rename the properties to match the table above.
+- Rename properties in settings if yours differ
+- Share the database with your integration
 
 ### 3. Share the Database
 
-1. Click the three dots on the database
+1. Click ⋯ on the database header
 2. Select "Connect to"
-3. Find your integration and select it
+3. Choose your integration
 
 ### 4. Configure in Extension
 
 1. Click the Save2Notion icon
 2. Click the gear icon (⚙️)
 3. Click "Add Instance"
-4. Fill in:
-   - **Name**: Personal/Work/etc.
+4. Enter:
+   - **Name**: Personal, Work, etc.
    - **Token**: Your integration token
-   - **Database ID**: The database ID (32 characters from the URL)
+   - **Database ID**: 32-character ID from the URL
 5. Save
 
 ## Usage
 
-1. Navigate to any page you want to save
+### Popup
+
+1. Navigate to any page
 2. Click the Save2Notion icon
-3. Verify URL and title are correct
-4. Select instance if you don't have a default
-5. Type and tags are auto-detected, but you can modify them
+3. Verify URL and title
+4. Select instance if needed
+5. Modify type/tags if desired
 6. Click "Save to Notion"
 
-## Icons
+### Keyboard Shortcut
 
-The extension requires icons in `icons/`. Create these files:
+Press **Alt+S** (or **Option+S** on Mac) to quick-save without opening the popup. Uses your last used instance.
 
-- `icon16.png` (16x16)
-- `icon48.png` (48x48)
-- `icon128.png` (128x128)
+## Keyboard Shortcuts
 
-You can use any PNG image or generate with online tools.
-
-## Security
-
-- Tokens stored in `chrome.storage.local` (not synced)
-- No hardcoded credentials
-- Restrictive CSP in manifest
-- Only `tabs` + `storage` permissions
+- **Enter**: Save (when not in tags input)
+- **Escape**: Close popup
+- **Alt+S / Option+S**: Quick save current tab
 
 ## Troubleshooting
 
 ### "Database not found"
-- Verify Database ID is correct (32 characters)
-- Ensure database is shared with the integration
+- Verify Database ID (32 characters)
+- Ensure database is shared with integration
 
 ### "Invalid token"
-- Verify token starts with `secret_`
-- Recreate token if necessary
+- Token should start with `secret_`
+- Recreate if necessary
 
 ### "Validation error"
-- Ensure database has all required properties
+- Check database has all required properties
 - Property names must match exactly
+
+### Extension not loading
+- Ensure Developer mode is enabled
+- Check for errors in `chrome://extensions/` → "Errors"
+
+## Security
+
+- Tokens stored in `chrome.storage.local` (local, not synced)
+- No hardcoded credentials
+- Restricted CSP in manifest
+- Minimal permissions: `tabs`, `storage`, `notifications`
 
 ## License
 
